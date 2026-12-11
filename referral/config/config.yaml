@@ -18,7 +18,7 @@ earning_available_after: 30s
 min_withdrawal_amount_usd: 10
 max_withdrawal_amount_usd: 1000
 withdrawal_networks_by_coin:
-  DEMO: [TESTNET]
+  "USDT": ["TRC20", "ERC20", "BEP20", "ARBITRUM"]
 grpc:
   host: "0.0.0.0"
   port: 50054

@@ -49,9 +49,11 @@ type TestSMTP struct {
 func (w *TestSMTP) Start(parent context.Context) {
 	return
 }
+
 func (w *TestSMTP) Stop() {
 	return
 }
+
 func (w *TestSMTP) SendConfirmationCode(ctx context.Context, email string, code string, purpose email.CodePurpose) error {
 	fmt.Println(email, code)
 	return nil

@@ -9,10 +9,12 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/yeagkor/scanner-demo/payment/internal/entity"
-	cryptopayment "github.com/yeagkor/scanner-demo/payment/internal/service/crypto_payment"
+	"github.com/yeagkor/scanner-demo/payment/internal/service/crypto_payment"
 )
 
 const Name = "demo"
+
+const settlementDelaySeconds = 5
 
 type Provider struct {
 	db *sql.DB
@@ -22,14 +24,13 @@ func New(db *sql.DB) *Provider {
 	return &Provider{db: db}
 }
 
-func (p *Provider) CreatePayment(ctx context.Context, amount float64) (*cryptopayment.ProviderCreatePaymentResult, error) {
-	id := uuid.NewString()
-	now := time.Now().UTC()
-	_, err := p.db.ExecContext(ctx, `INSERT INTO demo_invoices (invoice_id, amount, settles_at)
-		VALUES ($1, $2, $3)`, id, amount, now.Add(5*time.Second))
-	if err != nil {
+func (*Provider) CreatePayment(ctx context.Context, amount float64) (*cryptopayment.ProviderCreatePaymentResult, error) {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+
+	id := uuid.NewString()
+	now := time.Now().UTC()
 
 	return &cryptopayment.ProviderCreatePaymentResult{
 		Uuid: id, CreatedAt: now, ExpiresAt: now.Add(time.Hour),
@@ -39,8 +40,15 @@ func (p *Provider) CreatePayment(ctx context.Context, amount float64) (*cryptopa
 }
 
 func (p *Provider) CancelPayment(ctx context.Context, id string) error {
-	_, err := p.db.ExecContext(ctx, `UPDATE demo_invoices SET cancelled_at = now()
-		WHERE invoice_id = $1 AND cancelled_at IS NULL AND settles_at > now()`, id)
+	_, err := p.db.ExecContext(ctx, `
+		UPDATE crypto_payments c
+		SET provider_data = jsonb_set(c.provider_data, '{demo_cancelled_at}', to_jsonb(clock_timestamp()))
+		FROM payments p
+		WHERE c.payment_id = p.payment_id AND c.uuid = $1 AND p.provider = $2
+		  AND p.status = 'pending'
+		  AND NOT (c.provider_data ? 'demo_cancelled_at')
+		  AND COALESCE(p.provider_created_at, p.created_at) + make_interval(secs => $3) > clock_timestamp()
+	`, id, Name, settlementDelaySeconds)
 	return err
 }
 
@@ -52,8 +60,17 @@ func (p *Provider) CheckPayment(ctx context.Context, id string) (*cryptopayment.
 	var amount float64
 	var settlesAt time.Time
 	var cancelledAt sql.NullTime
-	err := p.db.QueryRowContext(ctx, `SELECT amount, settles_at, cancelled_at
-		FROM demo_invoices WHERE invoice_id = $1`, id).Scan(&amount, &settlesAt, &cancelledAt)
+	var checkedAt time.Time
+	err := p.db.QueryRowContext(ctx, `
+		SELECT p.amount,
+		       COALESCE(p.provider_created_at, p.created_at) + make_interval(secs => $3),
+		       COALESCE((c.provider_data->>'demo_cancelled_at')::timestamptz, p.cancelled_at),
+		       clock_timestamp()
+		FROM crypto_payments c
+		JOIN payments p ON p.payment_id = c.payment_id
+		WHERE c.uuid = $1 AND p.provider = $2
+		FOR UPDATE OF c
+	`, id, Name, settlementDelaySeconds).Scan(&amount, &settlesAt, &cancelledAt, &checkedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +83,7 @@ func (p *Provider) CheckPayment(ctx context.Context, id string) (*cryptopayment.
 		result.CancelledAt = &cancelledAt.Time
 		return result, nil
 	}
-	if !time.Now().Before(settlesAt) {
+	if !checkedAt.Before(settlesAt) {
 		result.Status = entity.PaymentStatusPaid
 		result.PaidAt = &settlesAt
 		result.AmountPaidUSD = amount

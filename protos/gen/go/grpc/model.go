@@ -25,8 +25,6 @@ func NewServer(secret string) *grpc.Server {
 		grpc.MaxSendMsgSize(MaxSendMsgSize),
 		grpc.KeepaliveParams(keepalive.ServerParameters{
 			MaxConnectionIdle: 5 * time.Minute,
-
-			// be torn down every 10m (GOAWAY max_age causes noisy reconnects).
 			Time:    2 * time.Minute,
 			Timeout: 20 * time.Second,
 		}),

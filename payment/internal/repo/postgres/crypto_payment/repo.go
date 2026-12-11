@@ -489,13 +489,13 @@ func (r *Repository) updateCrypto(ctx context.Context, q postgres.Querier, payme
 		UPDATE crypto_payments SET
 		to_address = $1, amount_crypto = $2, amount_to_pay = $3, amount_to_pay_usd = $4,
 		amount_paid = $5, amount_paid_usd = $6, fee = $7, service_fee = $8,
-		crypto_currency = $9, crypto_network = $10, provider_data = $11
-		WHERE payment_id = $12`
+		crypto_currency = $9, crypto_network = $10
+		WHERE payment_id = $11`
 
 	_, err := q.ExecContext(ctx, query,
 		payment.ToAddress, payment.AmountCrypto, payment.AmountToPay, payment.AmountToPayUSD,
 		payment.AmountPaid, payment.AmountPaidUSD, payment.Fee, payment.ServiceFee,
-		payment.CryptoCurrency, payment.CryptoNetwork, payment.ProviderData,
+		payment.CryptoCurrency, payment.CryptoNetwork,
 		payment.PaymentId)
 	if err != nil {
 		return err
