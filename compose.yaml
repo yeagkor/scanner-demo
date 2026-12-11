@@ -1,0 +1,70 @@
+name: scanner-demo
+
+x-app: &app
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  environment: &service-env
+    POSTGRES_USER: demo
+    POSTGRES_PASSWORD: local-demo-password
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: scanner_demo
+    DEMO_INTERNAL_SECRET: local-demo-rpc-key
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: scanner_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: local-demo-password
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "scanner_demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  migrate:
+    build:
+      context: .
+      dockerfile: migrate/Dockerfile
+    environment:
+      DATABASE_URL: postgres://demo:local-demo-password@postgres:5432/scanner_demo?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  auth:
+    <<: *app
+    build:
+      context: .
+      dockerfile: auth/Dockerfile
+    environment:
+      <<: *service-env
+      DEMO_ACCESS_KEY: local-demo-access-signing-key
+      DEMO_REFRESH_KEY: local-demo-refresh-signing-key
+      DEMO_TOTP_KEY: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+
+  subscription:
+    <<: *app
+    build:
+      context: .
+      dockerfile: subscription/Dockerfile
+
+  payment:
+    <<: *app
+    build:
+      context: .
+      dockerfile: payment/Dockerfile
+
+  referral:
+    <<: *app
+    build:
+      context: .
+      dockerfile: referral/Dockerfile
+
+volumes:
+  pgdata:

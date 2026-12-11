@@ -1,0 +1,417 @@
+syntax = "proto3";
+
+package subscription.v1;
+
+option go_package = "github.com/yeagkor/scanner-demo/protos/gen/go/subscription/v0;subscriptionv0";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+service SubscriptionService {
+  rpc CreateSubscriptionPlan(CreateSubscriptionPlanRequest)
+      returns (CreateSubscriptionPlanResponse);
+  rpc GetSubscriptionPlan(GetSubscriptionPlanRequest)
+      returns (SubscriptionPlan);
+  rpc ListSubscriptionPlans(ListSubscriptionPlansRequest)
+      returns (ListSubscriptionPlansResponse);
+  rpc UpdateSubscriptionPlan(UpdateSubscriptionPlanRequest)
+      returns (google.protobuf.Empty);
+  rpc DeleteSubscriptionPlan(DeleteSubscriptionPlanRequest)
+      returns (google.protobuf.Empty);
+
+  rpc CreatePlanPricing(CreatePlanPricingRequest)
+      returns (CreatePlanPricingResponse);
+  rpc GetPlanPricing(GetPlanPricingRequest)
+      returns (PlanPricing);
+  rpc ListPlanPricings(ListPlanPricingsRequest)
+      returns (ListPlanPricingsResponse);
+  rpc UpdatePlanPricing(UpdatePlanPricingRequest)
+      returns (google.protobuf.Empty);
+  rpc DeletePlanPricing(DeletePlanPricingRequest)
+      returns (google.protobuf.Empty);
+
+  rpc GetSubscriptionRelation(GetSubscriptionRelationRequest)
+      returns (GetSubscriptionRelationResponse);
+  rpc CreatePendingSubscription(CreatePendingSubscriptionRequest)
+      returns (CreatePendingSubscriptionResponse);
+  rpc ConfirmPendingSubscription(ConfirmPendingSubscriptionRequest)
+      returns(google.protobuf.Empty);
+  rpc CancelPendingSubscription(CancelPendingSubscriptionRequest)
+      returns (google.protobuf.Empty);
+  rpc OnPaymentSucceeded(OnPaymentRequest)
+      returns (google.protobuf.Empty);
+  rpc OnPaymentFailed(OnPaymentRequest)
+      returns (google.protobuf.Empty);
+  rpc GrantSubscription(GrantSubscriptionRequest)
+      returns (google.protobuf.Empty);
+  rpc GrantTrial(GrantTrialRequest)
+      returns (GrantTrialResponse);
+  rpc UpdateSubscription(UpdateSubscriptionRequest)
+      returns (google.protobuf.Empty);
+
+  rpc ListAvailableSubscriptions(ListAvailableSubscriptionsRequest)
+      returns (ListAvailableSubscriptionsResponse);
+  rpc ListSubscriptionsForAdmin(ListSubscriptionsForAdminRequest)
+      returns (ListSubscriptionsForAdminResponse);
+  rpc GetUserActiveSubscriptionForUser(GetUserActiveSubscriptionForUserRequest)
+      returns (UserSubscriptionUserView);
+  rpc GetUserActiveSubscriptionForAdmin(GetUserActiveSubscriptionForAdminRequest)
+      returns (UserSubscriptionAdminView);
+  rpc ListUserSubscriptionsForUser(ListUserSubscriptionsForUserRequest)
+      returns (ListUserSubscriptionsForUserResponse);
+  rpc ListUserSubscriptionsForAdmin(ListUserSubscriptionsForAdminRequest)
+      returns (ListUserSubscriptionsForAdminResponse);
+  rpc GetUserActiveSubscriptionInfo(GetUserActiveSubscriptionInfoRequest)
+      returns (SubscriptionInfo);
+}
+
+message SubscriptionPlan {
+  int64 plan_id = 1;
+  optional int64 created_by = 2;
+  optional int64 updated_by = 3;
+
+  string name = 4;
+  string description = 5;
+  int32 tier = 6;
+  int32 display_order = 7;
+
+  google.protobuf.Struct features = 8;
+  google.protobuf.Struct limits = 9;
+
+  bool is_active = 10;
+
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message SubscriptionPlanUserView {
+  int64 plan_id = 1;
+
+  string name = 2;
+  string description = 3;
+  int32 tier = 4;
+  int32 display_order = 5;
+}
+
+message SubscriptionPlanAdminView {
+  int64 plan_id = 1;
+  optional int64 created_by = 2;
+  optional int64 updated_by = 3;
+
+  string name = 4;
+  string description = 5;
+  int32 tier = 6;
+  int32 display_order = 7;
+
+  google.protobuf.Struct features = 8;
+  google.protobuf.Struct limits = 9;
+
+  bool is_active = 10;
+
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+}
+
+message PlanPricing {
+  int64 pricing_id = 1;
+  int64 plan_id = 2;
+  optional int64 created_by = 3;
+  optional int64 updated_by = 4;
+
+  string type = 5;
+
+  int32 duration_days = 6;
+
+  double price_usd = 7;
+  double original_price_usd = 8;
+  double monthly_price_usd = 9;
+  double original_monthly_price_usd = 10;
+
+  int32 discount_percent = 11;
+  double discount_amount_usd = 12;
+  bool is_discounted = 13;
+
+  bool is_active = 14;
+
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message PlanPricingUserView {
+  int64 pricing_id = 1;
+  optional SubscriptionPlanUserView plan = 2;
+
+  int32 duration_days = 3;
+
+  double price_usd = 4;
+  double original_price_usd = 5;
+  double monthly_price_usd = 6;
+  double original_monthly_price_usd = 7;
+
+  int32 discount_percent = 8;
+  double discount_amount_usd = 9;
+  bool is_discounted = 10;
+}
+
+message PlanPricingAdminView {
+  int64 pricing_id = 1;
+  optional SubscriptionPlanAdminView plan = 2;
+  optional int64 created_by = 3;
+  optional int64 updated_by = 4;
+
+  string type = 5;
+
+  int32 duration_days = 6;
+
+  double price_usd = 7;
+  double original_price_usd = 8;
+  double monthly_price_usd = 9;
+  double original_monthly_price_usd = 10;
+
+  int32 discount_percent = 11;
+  double discount_amount_usd = 12;
+  bool is_discounted = 13;
+
+  bool is_active = 14;
+
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message UserSubscriptionUserView {
+  int64 subscription_id = 1;
+  optional PlanPricingUserView pricing = 2;
+
+  string status = 3;
+  bool is_trial = 4;
+
+  double price_usd = 5;
+
+  optional google.protobuf.Timestamp cancelled_at = 6;
+  optional google.protobuf.Timestamp start_date = 7;
+  optional google.protobuf.Timestamp end_date = 8;
+
+  optional string cancellation_reason = 9;
+}
+
+message UserSubscriptionAdminView {
+  int64 subscription_id = 1;
+  int64 user_id = 2;
+  optional PlanPricingAdminView pricing = 3;
+  optional int64 payment_id = 4;
+  optional int64 granted_by = 5;
+  optional int64 updated_by = 6;
+
+  string status = 7;
+  bool is_trial = 8;
+
+  double price_usd = 9;
+
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+  optional google.protobuf.Timestamp cancelled_at = 12;
+
+  optional google.protobuf.Timestamp start_date = 13;
+  optional google.protobuf.Timestamp end_date = 14;
+
+  optional string cancellation_reason = 15;
+}
+
+message PlanWithPricingsUserView {
+  SubscriptionPlanUserView plan = 1;
+  repeated PlanPricingUserView pricings = 2;
+}
+
+message PlanWithPricingsAdminView {
+  SubscriptionPlanAdminView plan = 1;
+  repeated PlanPricingAdminView pricings = 2;
+}
+
+message SubscriptionInfo {
+  google.protobuf.Struct features = 1;
+  google.protobuf.Struct limits = 2;
+  optional google.protobuf.Timestamp end_date = 3;
+}
+
+message CreateSubscriptionPlanRequest {
+  string name = 1;
+  string description = 2;
+  int32 tier = 3;
+  int32 display_order = 4;
+
+  google.protobuf.Struct features = 5;
+  google.protobuf.Struct limits = 6;
+
+  bool is_active = 7;
+}
+
+message CreateSubscriptionPlanResponse {
+  int64 plan_id = 1;
+}
+
+message GetSubscriptionPlanRequest {
+  int64 plan_id = 1;
+}
+
+message ListSubscriptionPlansRequest {}
+
+message ListSubscriptionPlansResponse {
+  repeated SubscriptionPlan plans = 1;
+  int32 total = 2;
+}
+
+message UpdateSubscriptionPlanRequest {
+  int64 plan_id = 1;
+
+  optional string name = 2;
+  optional string description = 3;
+  optional int32 tier = 4;
+  optional int32 display_order = 5;
+
+  optional google.protobuf.Struct features = 6;
+  optional google.protobuf.Struct limits = 7;
+
+  optional bool is_active = 8;
+}
+
+message DeleteSubscriptionPlanRequest {
+  int64 plan_id = 1;
+}
+
+message CreatePlanPricingRequest {
+  int64 plan_id = 1;
+
+  string type = 2;
+  int32 duration_days = 3;
+
+  double price_usd = 4;
+  double original_price_usd = 5;
+
+  bool is_active = 6;
+}
+
+message CreatePlanPricingResponse {
+  int64 pricing_id = 1;
+}
+
+message GetPlanPricingRequest {
+  int64 pricing_id = 1;
+}
+
+message ListPlanPricingsRequest{}
+
+message ListPlanPricingsResponse {
+  repeated PlanPricing pricings = 1;
+  int32 total = 2;
+}
+
+message UpdatePlanPricingRequest {
+  int64 pricing_id = 1;
+
+  optional string type = 2;
+  optional int32 duration_days = 3;
+
+  optional double price_usd = 4;
+  optional double original_price_usd = 5;
+
+  optional bool is_active = 6;
+}
+
+message DeletePlanPricingRequest {
+  int64 pricing_id = 1;
+}
+
+message GetSubscriptionRelationRequest {
+  int64 pricing_id = 1;
+}
+
+message GetSubscriptionRelationResponse {
+  string relation = 1;
+}
+
+message CreatePendingSubscriptionRequest {
+  int64 pricing_id = 1;
+}
+
+message CreatePendingSubscriptionResponse {
+  int64 subscription_id = 1;
+  double price = 2;
+}
+
+message ConfirmPendingSubscriptionRequest {
+  int64 subscription_id = 1;
+}
+
+message CancelPendingSubscriptionRequest {
+  int64 subscription_id = 1;
+}
+
+message OnPaymentRequest {
+  int64 subscription_id = 1;
+  int64 payment_id = 2;
+}
+
+message GrantSubscriptionRequest {
+  int64 user_id = 1;
+  int64 pricing_id = 2;
+}
+
+message GrantTrialRequest {
+  int64 user_id = 1;
+}
+
+message GrantTrialResponse {
+  int64 subscription_id = 1;
+}
+
+message UpdateSubscriptionRequest {
+  int64 subscription_id = 1;
+
+  optional string status = 2;
+  optional string cancellation_reason = 3;
+
+  optional google.protobuf.Timestamp end_date = 5;
+}
+
+
+message ListAvailableSubscriptionsRequest {}
+
+message ListAvailableSubscriptionsResponse {
+  repeated PlanWithPricingsUserView plans = 1;
+}
+
+message ListSubscriptionsForAdminRequest {}
+
+message ListSubscriptionsForAdminResponse {
+  repeated PlanWithPricingsAdminView plans = 2;
+}
+
+message GetUserActiveSubscriptionForUserRequest {}
+
+message GetUserActiveSubscriptionForAdminRequest {
+  int64 user_id = 1;
+}
+
+message ListUserSubscriptionsForUserRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListUserSubscriptionsForUserResponse {
+  repeated UserSubscriptionUserView subscriptions = 1;
+  int32 total = 2;
+}
+
+message ListUserSubscriptionsForAdminRequest {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListUserSubscriptionsForAdminResponse {
+  repeated UserSubscriptionAdminView subscriptions = 1;
+  int32 total = 2;
+}
+
+message GetUserActiveSubscriptionInfoRequest {}

@@ -1,0 +1,213 @@
+syntax = "proto3";
+
+package payment.v1;
+
+option go_package = "github.com/yeagkor/scanner-demo/protos/gen/go/payment/v0;paymentv0";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+
+service PaymentService {
+  rpc CreatePayment(CreatePaymentRequest)
+      returns (CreatePaymentResponse);
+  rpc HandlePostback(HandlePostbackRequest)
+      returns (google.protobuf.Empty);
+  rpc ListPaymentMethods(ListPaymentMethodsRequest)
+      returns (ListPaymentMethodsResponse);
+  rpc CheckPaymentStatusForUser(CheckPaymentStatusRequest)
+      returns (CheckPaymentStatusResponse);
+  rpc CheckPaymentStatusForAdmin(CheckPaymentStatusRequest)
+      returns (CheckPaymentStatusResponse);
+  rpc ListUserPaymentsForUser(ListUserPaymentsForUserRequest)
+      returns (ListUserPaymentsForUserResponse);
+  rpc ListUserPaymentsForAdmin(ListUserPaymentsForAdminRequest)
+      returns (ListUserPaymentsForAdminResponse);
+  rpc CancelPaymentForUser(CancelPaymentRequest)
+      returns (google.protobuf.Empty);
+  rpc CancelPaymentForAdmin(CancelPaymentRequest)
+      returns (google.protobuf.Empty);
+  rpc HasPaymentForSubscription(HasPaymentForSubscriptionRequest)
+      returns (HasPaymentForSubscriptionResponse);
+}
+
+enum PaymentStatus {
+  PAYMENT_STATUS_UNSPECIFIED = 0;
+  PAYMENT_STATUS_PENDING = 1;
+  PAYMENT_STATUS_PARTIAL_PAID = 2;
+  PAYMENT_STATUS_PAID = 3;
+  PAYMENT_STATUS_CANCELLED = 4;
+}
+
+message CryptoPaymentUserView {
+  string uuid = 1;
+  string link = 2;
+
+  optional double amount_to_pay = 3;
+  optional double amount_to_pay_usd = 4;
+  optional double amount_paid = 5;
+  optional double amount_paid_usd = 6;
+
+  optional string crypto_currency = 7;
+  optional string crypto_network = 8;
+}
+
+message CryptoPaymentAdminView {
+  string uuid = 1;
+  string to_address = 2;
+  string link = 3;
+
+  optional double amount_crypto = 4;
+  double amount_usd = 5;
+  double amount_fiat = 6;
+  string fiat = 7;
+
+  optional double amount_to_pay = 8;
+  optional double amount_to_pay_usd = 9;
+  optional double amount_paid = 10;
+  optional double amount_paid_usd = 11;
+
+  optional double fee = 12;
+  double fee_usd = 13;
+  optional double service_fee = 14;
+  double service_fee_usd = 15;
+
+  optional string crypto_currency = 16;
+  optional string crypto_network = 17;
+
+  google.protobuf.Struct provider_data = 18;
+}
+
+message PaymentUserView {
+  int64 payment_id = 1;
+  int64 subscription_id = 2;
+
+  PaymentStatus status = 3;
+  string type = 4;
+  string provider = 5;
+
+  double amount = 6;
+  string currency = 7;
+
+  optional google.protobuf.Timestamp paid_at = 8;
+  optional google.protobuf.Timestamp cancelled_at = 9;
+
+  optional google.protobuf.Timestamp provider_created_at = 10;
+  optional google.protobuf.Timestamp provider_expires_at = 11;
+
+  optional string cancellation_reason = 12;
+
+  optional CryptoPaymentUserView crypto = 13;
+}
+
+message PaymentAdminView {
+  int64 payment_id = 1;
+  int64 user_id = 2;
+  int64 subscription_id = 3;
+
+  PaymentStatus status = 4;
+  string type = 5;
+  string provider = 6;
+
+  double amount = 7;
+  string currency = 8;
+
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  optional google.protobuf.Timestamp paid_at = 11;
+  optional google.protobuf.Timestamp cancelled_at = 12;
+
+  optional google.protobuf.Timestamp provider_created_at = 13;
+  optional google.protobuf.Timestamp provider_expires_at = 14;
+
+  optional string cancellation_reason = 15;
+
+  optional CryptoPaymentAdminView crypto = 16;
+}
+
+message CreatePaymentRequest {
+  int64 plan_pricing_id = 1;
+  string payment_type = 2;
+  string provider = 3;
+}
+
+message CreatePaymentResponse {
+  string link = 1;
+}
+
+message HandlePostbackRequest {
+  string payment_type = 1;
+  string provider = 2;
+
+  string uuid = 3;
+  string to_address = 4;
+  string token = 5;
+
+  string status = 6;
+
+  double amount_crypto = 7;
+  double amount_to_pay = 8;
+  double amount_to_pay_usd = 9;
+  double amount_paid = 10;
+  double amount_paid_usd = 11;
+
+  double fee = 12;
+  double service_fee = 13;
+
+  string crypto_currency = 14;
+  string crypto_network = 15;
+
+  google.protobuf.Timestamp finished_at = 16;
+}
+
+message ListPaymentMethodsRequest {}
+
+message PaymentMethod {
+  string payment_type = 1;
+  string provider = 2;
+}
+
+message ListPaymentMethodsResponse {
+    repeated PaymentMethod methods = 1;
+}
+
+message CheckPaymentStatusRequest {
+  int64 payment_id = 1;
+}
+
+message CheckPaymentStatusResponse {
+  PaymentStatus status = 1;
+}
+
+message ListUserPaymentsForUserRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListUserPaymentsForUserResponse {
+  repeated PaymentUserView payments = 1;
+  int32 total = 2;
+}
+
+message ListUserPaymentsForAdminRequest {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListUserPaymentsForAdminResponse {
+  repeated PaymentAdminView payments = 1;
+  int32 total = 2;
+}
+
+message CancelPaymentRequest {
+  int64 payment_id = 1;
+}
+
+message HasPaymentForSubscriptionRequest {
+  int64 subscription_id = 1;
+}
+
+message HasPaymentForSubscriptionResponse {
+  bool exists = 1;
+}

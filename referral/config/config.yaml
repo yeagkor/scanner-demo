@@ -1,0 +1,28 @@
+db_config:
+  user: POSTGRES_USER
+  password: POSTGRES_PASSWORD
+  host: POSTGRES_HOST
+  port: POSTGRES_PORT
+  database: POSTGRES_DB
+  db_max_open_conns: 12
+  db_max_idle_conns: 4
+  db_conn_max_life_time: 30m
+  db_conn_max_idle_time: 5m
+internal_secret_name: DEMO_INTERNAL_SECRET
+base_url: https://accounts.example.test/register
+percent: 10
+max_referee_discount_percent: 15
+check_earning_interval: 5s
+check_earning_limit: 100
+earning_available_after: 30s
+min_withdrawal_amount_usd: 10
+max_withdrawal_amount_usd: 1000
+withdrawal_networks_by_coin:
+  DEMO: [TESTNET]
+grpc:
+  host: "0.0.0.0"
+  port: 50054
+clients:
+  auth:
+    address: auth:50051
+    timeout: 3s

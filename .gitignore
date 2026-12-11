@@ -1,0 +1,9 @@
+/.env
+/.env.*
+/bin/
+/work/
+*.exe
+*.log
+*.zip
+.idea/
+.vscode/

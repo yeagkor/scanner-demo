@@ -1,0 +1,66 @@
+db_config:
+  user: POSTGRES_USER
+  password: POSTGRES_PASSWORD
+  host: POSTGRES_HOST
+  port: POSTGRES_PORT
+  database: POSTGRES_DB
+  db_max_open_conns: 12
+  db_max_idle_conns: 4
+  db_conn_max_life_time: 30m
+  db_conn_max_idle_time: 5m
+internal_secret_name: DEMO_INTERNAL_SECRET
+access_key_name: DEMO_ACCESS_KEY
+refresh_key_name: DEMO_REFRESH_KEY
+totp_encryption_key_name: DEMO_TOTP_KEY
+access_token_ttl: 15m
+refresh_token_ttl: 24h
+max_active_sessions: 3
+limits:
+  max_sessions_limit_name: max_sessions
+password:
+  hash_cost: 10
+pending_registration:
+  ttl: 30m
+  resend_timeout: 30s
+pending_reset:
+  ttl: 15m
+  base_url: https://accounts.example.test/reset
+pending_totp_enabling:
+  issuer: Scanner Demo
+  ttl: 15m
+  resend_timeout: 30s
+  code_ttl: 10m
+  code_length: 6
+pending_totp_disabling:
+  ttl: 15m
+  resend_timeout: 30s
+  code_ttl: 10m
+  code_length: 6
+pending_telegram_link:
+  ttl: 15m
+registration_code:
+  ttl: 10m
+  length: 6
+fails_limiter:
+  max_fails_in_window: 10
+  window_duration: 1m
+  ban_time: 5m
+  cleanup_interval: 30s
+smtp:
+  use_test_worker: true
+  smtp_host: SMTP_HOST
+  smtp_port: SMTP_PORT
+  username: SMTP_USERNAME
+  password: SMTP_PASSWORD
+  from_email: SMTP_FROM_EMAIL
+  from_name: SMTP_FROM_NAME
+grpc:
+  host: "0.0.0.0"
+  port: 50051
+clients:
+  subscription:
+    address: subscription:50052
+    timeout: 3s
+  referral:
+    address: referral:50054
+    timeout: 3s

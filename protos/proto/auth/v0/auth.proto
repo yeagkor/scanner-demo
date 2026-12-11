@@ -1,0 +1,395 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "github.com/yeagkor/scanner-demo/protos/gen/go/auth/v0;authv0";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service AuthService {
+  rpc StartRegistration(StartRegistrationRequest)
+      returns (StartRegistrationResponse);
+  rpc ConfirmRegistration(ConfirmRegistrationRequest)
+      returns (ConfirmRegistrationResponse);
+  rpc ResendEmailConfirmation(ResendEmailConfirmationRequest)
+      returns (google.protobuf.Empty);
+
+  rpc Login(LoginRequest)
+      returns (LoginResponse);
+  rpc RefreshTokens(RefreshTokensRequest)
+      returns (RefreshTokensResponse);
+  rpc Logout(LogoutRequest)
+      returns (LogoutResponse);
+  rpc RevokeSession(RevokeSessionRequest)
+      returns (RevokeSessionResponse);
+  rpc RevokeSessionByAdmin(RevokeSessionByAdminRequest)
+      returns (RevokeSessionResponse);
+  rpc RevokeUserSessions(RevokeUserSessionsRequest)
+      returns (RevokeUserSessionsResponse);
+  rpc RevokeUserSessionsByAdmin(RevokeUserSessionsByAdminRequest)
+      returns (RevokeUserSessionsResponse);
+  rpc GetUserActiveSessions(GetUserActiveSessionsRequest)
+      returns (GetUserActiveSessionsResponse);
+  rpc GetUserActiveSessionsForAdmin(GetUserActiveSessionsForAdminRequest)
+      returns (GetUserActiveSessionsForAdminResponse);
+
+  rpc ChangePassword(ChangePasswordRequest)
+      returns (ChangePasswordResponse);
+  rpc RequestPasswordReset(RequestPasswordResetRequest)
+      returns (google.protobuf.Empty);
+  rpc VerifyResetToken(VerifyResetTokenRequest)
+      returns (google.protobuf.Empty);
+  rpc ResetPassword(ResetPasswordRequest)
+      returns (ResetPasswordResponse);
+
+  rpc StartEnableTotp(StartEnableTotpRequest)
+      returns (StartEnableTotpResponse);
+  rpc ConfirmEnableTotp(ConfirmEnableTotpRequest)
+      returns (google.protobuf.Empty);
+  rpc ResendEnableTotpCode(ResendEnableTotpCodeRequest)
+      returns (google.protobuf.Empty);
+  rpc StartDisableTotp(StartDisableTotpRequest)
+      returns (StartDisableTotpResponse);
+  rpc ConfirmDisableTotp(ConfirmDisableTotpRequest)
+      returns (google.protobuf.Empty);
+  rpc ResendDisableTotpCode(ResendDisableTotpCodeRequest)
+      returns (google.protobuf.Empty);
+  rpc DisableTotpByAdmin(DisableTotpByAdminRequest)
+      returns (google.protobuf.Empty);
+  rpc ValidateTotpCode(ValidateTotpCodeRequest)
+      returns (google.protobuf.Empty);
+
+  rpc StartTelegramLink(StartTelegramLinkRequest)
+      returns (StartTelegramLinkResponse);
+  rpc ConfirmTelegramLink(ConfirmTelegramLinkRequest)
+      returns (google.protobuf.Empty);
+  rpc UnlinkTelegramByUserId(UnlinkTelegramByUserIdRequest)
+      returns (google.protobuf.Empty);
+  rpc UnlinkTelegramByTelegramUserId(UnlinkTelegramByTelegramUserIdRequest)
+      returns (google.protobuf.Empty);
+  rpc UnlinkTelegramByAdmin(UnlinkTelegramByAdminRequest)
+      returns (google.protobuf.Empty);
+  rpc GetTelegramLinked(GetTelegramLinkedRequest)
+      returns (GetTelegramLinkedResponse);
+  rpc OnTelegramUsernameChanged(OnTelegramUsernameChangedRequest)
+      returns (google.protobuf.Empty);
+
+  rpc GetUserProfile(GetUserProfileRequest)
+      returns (GetUserProfileResponse);
+  rpc GetUserByEmailForAdmin(GetUserByEmailRequest)
+      returns (GetUserByEmailResponse);
+  rpc GetUserByEmail(GetUserByEmailRequest)
+      returns (GetUserByEmailResponse);
+  rpc GetReferrerId(GetReferrerIdRequest)
+      returns (GetReferrerIdResponse);
+  rpc GetUserReferralsCount(GetUserReferralsCountRequest)
+      returns (GetUserReferralsCountResponse);
+  rpc GetUsersCountForAdmin(GetUsersCountForAdminRequest)
+      returns (GetUsersCountForAdminResponse);
+  rpc IsAdmin(IsAdminRequest)
+      returns (IsAdminResponse);
+
+  rpc EnforceSessionsLimit(EnforceSessionsLimitRequest)
+      returns (EnforceSessionsLimitResponse);
+}
+
+message ActiveSessionView {
+  int64 session_id = 1;
+  int64 user_id = 2;
+  string created_ip = 3;
+  string last_ip = 4;
+  string browser = 5;
+  string os = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  bool is_current = 9;
+}
+
+message StartRegistrationRequest {
+  string email = 1;
+  string password = 2;
+  optional string referral_token = 3;
+}
+
+message StartRegistrationResponse {
+  int64 registration_id = 1;
+}
+
+message ConfirmRegistrationRequest {
+  int64 registration_id = 1;
+  string confirmation_code = 2;
+}
+
+message ConfirmRegistrationResponse {
+  int64 user_id = 1;
+}
+
+message ResendEmailConfirmationRequest {
+  int64 registration_id = 1;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+  optional string totp_code = 3;
+
+  string browser = 4;
+  string os = 5;
+}
+
+message LoginResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  repeated int64 revoked_session_ids = 3;
+}
+
+message RefreshTokensRequest {
+  string refresh_token = 1;
+
+  string browser = 2;
+  string os = 3;
+}
+
+message RefreshTokensResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 revoked_token_id = 3;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message LogoutResponse {
+  optional int64 session_id = 1;
+}
+
+message RevokeSessionRequest {
+  int64 session_id = 1;
+  optional string totp_code = 2;
+}
+
+message RevokeSessionResponse {
+  int64 revoked_id = 1;
+}
+
+message RevokeSessionByAdminRequest {
+  int64 session_id = 1;
+}
+
+message RevokeUserSessionsRequest {
+  string refresh_token = 1;
+  bool revoke_current = 2;
+  optional string totp_code = 3;
+}
+
+message RevokeUserSessionsResponse {
+  repeated int64 revoked_ids = 1;
+}
+
+message RevokeUserSessionsByAdminRequest {
+  int64 user_id = 1;
+}
+
+message GetUserActiveSessionsRequest {
+  string refresh_token = 1;
+}
+
+message GetUserActiveSessionsResponse {
+  repeated ActiveSessionView sessions = 1;
+}
+
+message GetUserActiveSessionsForAdminRequest {
+  int64 user_id = 1;
+}
+
+message GetUserActiveSessionsForAdminResponse {
+  repeated ActiveSessionView sessions = 1;
+}
+
+message ChangePasswordRequest {
+  string old_password = 1;
+  string new_password = 2;
+  optional string totp_code = 3;
+
+  string browser = 4;
+  string os = 5;
+}
+
+message ChangePasswordResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  repeated int64 revoked_ids = 3;
+}
+
+message RequestPasswordResetRequest {
+  string email = 1;
+}
+
+message VerifyResetTokenRequest {
+  string token = 1;
+}
+
+message ResetPasswordRequest {
+  string token = 1;
+  string new_password = 2;
+}
+
+message ResetPasswordResponse {
+  repeated int64 revoked_ids = 1;
+}
+
+message StartEnableTotpRequest {}
+
+message StartEnableTotpResponse {
+  int64 enabling_id = 1;
+  string totp_secret = 2;
+  string totp_url = 3;
+}
+
+message ConfirmEnableTotpRequest {
+  int64 enabling_id = 1;
+  string confirmation_code = 2;
+  string totp_code = 3;
+}
+
+message ResendEnableTotpCodeRequest {
+  int64 enabling_id = 1;
+}
+
+message StartDisableTotpRequest {}
+
+message StartDisableTotpResponse {
+  int64 disabling_id = 1;
+}
+
+message ConfirmDisableTotpRequest {
+  int64 disabling_id = 1;
+  string confirmation_code = 2;
+  string totp_code = 3;
+}
+
+message ResendDisableTotpCodeRequest {
+  int64 disabling_id = 1;
+}
+
+message DisableTotpByAdminRequest {
+  int64 user_id = 1;
+}
+
+message ValidateTotpCodeRequest {
+  int64 user_id = 1;
+  optional string totp_code = 2;
+}
+
+message StartTelegramLinkRequest {
+  optional string totp_code = 1;
+}
+
+message StartTelegramLinkResponse {
+  string link_token = 1;
+}
+
+message ConfirmTelegramLinkRequest {
+  string link_token = 1;
+  int64 telegram_user_id = 2;
+  int64 telegram_chat_id = 3;
+  string telegram_username = 4;
+}
+
+message GetTelegramLinkedRequest {}
+
+message UserWithTelegramLink {
+  int64 user_id = 1;
+  int64 telegram_user_id = 2;
+  int64 telegram_chat_id = 3;
+  string telegram_username = 4;
+}
+
+message GetTelegramLinkedResponse {
+  repeated UserWithTelegramLink users = 1;
+}
+
+message OnTelegramUsernameChangedRequest {
+  repeated UserWithTelegramLink users = 1;
+}
+
+message UnlinkTelegramByUserIdRequest {
+  optional string totp_code = 1;
+}
+
+message UnlinkTelegramByTelegramUserIdRequest {}
+
+message UnlinkTelegramByAdminRequest {
+  int64 user_id = 1;
+}
+
+message GetUserProfileRequest {}
+
+message GetUserProfileResponse {
+  int64 user_id = 1;
+  string email = 2;
+  bool telegram_linked = 3;
+  optional int64 telegram_user_id = 4;
+  optional int64 telegram_chat_id = 5;
+  optional string telegram_username = 6;
+  bool totp_enabled = 7;
+  bool is_admin = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message GetUserByEmailRequest {
+  string email = 1;
+}
+
+message GetUserByEmailResponse {
+  int64 user_id = 1;
+  string email = 2;
+  bool telegram_linked = 3;
+  optional int64 telegram_user_id = 4;
+  optional int64 telegram_chat_id = 5;
+  optional string telegram_username = 6;
+  bool totp_enabled = 7;
+  bool is_admin = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message GetReferrerIdRequest {
+  int64 user_id = 1;
+}
+
+message GetReferrerIdResponse {
+  optional int64 referrer_id = 1;
+}
+
+message GetUserReferralsCountRequest {}
+
+message GetUserReferralsCountResponse {
+  int32 count = 1;
+}
+
+message GetUsersCountForAdminRequest {}
+
+message GetUsersCountForAdminResponse {
+  int64 count = 1;
+}
+
+message IsAdminRequest {
+  int64 user_id = 1;
+}
+
+message IsAdminResponse {
+  bool is_admin = 1;
+}
+
+message EnforceSessionsLimitRequest {
+  int64 user_id = 1;
+  optional int32 max_sessions = 2;
+}
+
+message EnforceSessionsLimitResponse {
+  repeated int64 revoked_ids = 1;
+}

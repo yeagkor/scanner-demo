@@ -1,0 +1,462 @@
+syntax = "proto3";
+
+package referral.v1;
+
+option go_package = "github.com/yeagkor/scanner-demo/protos/gen/go/referral/v0;referralv0";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service ReferralService {
+  rpc CreateReferralProfile(CreateReferralProfileRequest)
+      returns (CreateReferralProfileResponse);
+  rpc UpdateReferralTokenForAdmin(UpdateReferralTokenForAdminRequest)
+      returns (google.protobuf.Empty);
+  rpc CreateReferralEarning(CreateReferralEarningRequest)
+      returns (google.protobuf.Empty);
+
+  rpc GetUserStatsForUser(GetUserStatsForUserRequest)
+      returns (ReferralUserStats);
+  rpc GetUserStatsForAdmin(GetUserStatsForAdminRequest)
+      returns (ReferralUserStats);
+  rpc GetReferrerIdByToken(GetReferrerIdByTokenRequest)
+      returns (GetReferrerIdByTokenResponse);
+
+  rpc GetReferralProfileForUser(GetReferralProfileForUserRequest)
+      returns (ReferralProfileUserView);
+  rpc GetReferralProfileForAdmin(GetReferralProfileForAdminRequest)
+      returns (ReferralProfileAdminView);
+
+  rpc CreateRefereeBenefit(CreateRefereeBenefitRequest)
+      returns (CreateRefereeBenefitResponse);
+  rpc UpdateRefereeBenefit(UpdateRefereeBenefitRequest)
+      returns (google.protobuf.Empty);
+  rpc GetRefereeBenefit(GetRefereeBenefitRequest)
+      returns (RefereeBenefitAdminView);
+  rpc GetRefereeBenefitByReferrer(GetRefereeBenefitByReferrerRequest)
+      returns (RefereeBenefitAdminView);
+  rpc GetActiveRefereeBenefitByReferrer(GetActiveRefereeBenefitByReferrerRequest)
+      returns (RefereeBenefitAdminView);
+
+  rpc CreateRefereeClaim(CreateRefereeClaimRequest)
+      returns (CreateRefereeClaimResponse);
+  rpc GetAllocatedRefereeClaim(GetAllocatedRefereeClaimRequest)
+      returns (RefereeClaimView);
+  rpc ConsumeRefereeClaim(ConsumeRefereeClaimRequest)
+      returns (google.protobuf.Empty);
+  rpc GetRefereeClaimForAdmin(GetRefereeClaimForAdminRequest)
+      returns (RefereeClaimAdminView);
+  rpc ListRefereeClaimsForAdmin(ListRefereeClaimsForAdminRequest)
+      returns (ListRefereeClaimsForAdminResponse);
+
+  rpc ListUserEarningsForUser(ListUserEarningsForUserRequest)
+      returns (ListUserEarningsForUserResponse);
+  rpc ListUserEarningsForAdmin(ListUserEarningsForAdminRequest)
+      returns (ListUserEarningsForAdminResponse);
+
+  rpc CreateWithdrawal(CreateWithdrawalRequest)
+      returns (CreateWithdrawalResponse);
+  rpc GetWithdrawalInfo(GetWithdrawalInfoRequest)
+      returns (GetWithdrawalInfoResponse);
+  rpc ListUserWithdrawalsForUser(ListUserWithdrawalsForUserRequest)
+      returns (ListUserWithdrawalsForUserResponse);
+  rpc ListUserWithdrawalsForAdmin(ListUserWithdrawalsForAdminRequest)
+      returns (ListUserWithdrawalsForAdminResponse);
+  rpc ListCreatedWithdrawals(ListCreatedWithdrawalsRequest)
+      returns (ListCreatedWithdrawalsResponse);
+  rpc ConfirmWithdrawal(ConfirmWithdrawalRequest)
+      returns (google.protobuf.Empty);
+  rpc CancelWithdrawalUser(CancelWithdrawalUserRequest)
+      returns (google.protobuf.Empty);
+  rpc CancelWithdrawalAdmin(CancelWithdrawalAdminRequest)
+      returns (google.protobuf.Empty);
+  rpc MarkWithdrawalProcessing(MarkWithdrawalProcessingRequest)
+      returns (google.protobuf.Empty);
+
+}
+
+message ReferralUserStats {
+  double available_usd = 1;
+  double pending_usd = 2;
+  double total_earned_usd = 3;
+  double earned_last30_days = 4;
+  double total_withdrawn_usd = 5;
+
+  int32 referrals_count = 6;
+  int32 earnings_count = 7;
+
+  int32 current_percent = 8;
+
+  double min_withdrawal_amount = 9;
+  double max_withdrawal_amount = 10;
+}
+
+message ReferralProfileUserView {
+  string referral_url = 1;
+
+  string status = 2;
+
+  double available_usd = 3;
+  double total_earned_usd = 4;
+  double total_withdrawn_usd = 5;
+
+  string referral_token = 6;
+}
+
+message ReferralProfileAdminView {
+  int64 referrer_id = 1;
+
+  string referral_url = 2;
+
+  string status = 3;
+
+  double available_usd = 4;
+  double total_earned_usd = 5;
+  double total_withdrawn_usd = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+
+  string referral_token = 9;
+}
+
+message ReferralEarningUserView {
+  int64 earning_id = 1;
+
+  int64 referred_user_id = 2;
+
+  double payment_amount_usd = 3;
+  int32 percent = 4;
+  double amount_usd = 5;
+  bool balance_applied = 6;
+
+  google.protobuf.Timestamp available_at = 7;
+
+  bool reversed = 8;
+}
+
+message ReferralEarningAdminView {
+  int64 earning_id = 1;
+
+  int64 referrer_id = 2;
+  int64 referred_user_id = 3;
+  int64 payment_id = 4;
+
+  double payment_amount_usd = 5;
+  int32 percent = 6;
+  double amount_usd = 7;
+  bool balance_applied = 8;
+
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+  google.protobuf.Timestamp available_at = 11;
+
+  bool reversed = 12;
+  optional google.protobuf.Timestamp reversed_at = 13;
+}
+
+message CryptoWithdrawalUserView {
+  string crypto_currency = 1;
+  string crypto_network = 2;
+  string to_address = 3;
+
+  optional double amount_crypto = 4;
+  optional double fee_crypto = 5;
+}
+
+message CryptoWithdrawalAdminView {
+  string crypto_currency = 1;
+  string crypto_network = 2;
+  string to_address = 3;
+
+  optional double amount_crypto = 4;
+  optional double fee_crypto = 5;
+}
+
+message WithdrawalUserView {
+  int64 withdrawal_id = 1;
+
+  double amount_usd = 2;
+
+  string status = 3;
+  string method = 4;
+
+  google.protobuf.Timestamp created_at = 5;
+  optional google.protobuf.Timestamp completed_at = 6;
+  optional google.protobuf.Timestamp cancelled_at = 7;
+
+  optional string cancellation_reason = 8;
+
+  optional CryptoWithdrawalUserView crypto = 9;
+}
+
+message WithdrawalAdminView {
+  int64 withdrawal_id = 1;
+  int64 referrer_id = 2;
+  optional int64 processed_by = 3;
+
+  double amount_usd = 4;
+
+  string status = 5;
+  string method = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  optional google.protobuf.Timestamp completed_at = 9;
+  optional google.protobuf.Timestamp cancelled_at = 10;
+
+  optional string cancellation_reason = 11;
+
+  optional CryptoWithdrawalAdminView crypto = 12;
+}
+
+
+message CreateReferralProfileRequest {}
+
+message CreateReferralProfileResponse {
+  string referral_token = 1;
+  string referral_url = 2;
+}
+
+message UpdateReferralTokenForAdminRequest {
+  int64 user_id = 1;
+  string referral_token = 2;
+}
+
+message RefereeBenefitAdminView {
+  int64 benefit_id = 1;
+  int64 referrer_id = 2;
+  int64 created_by = 3;
+  int64 updated_by = 4;
+
+  int32 discount_percent = 5;
+  bool is_active = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message CreateRefereeBenefitRequest {
+  int64 referrer_id = 1;
+  int32 discount_percent = 2;
+}
+
+message CreateRefereeBenefitResponse {
+  int64 benefit_id = 1;
+}
+
+message UpdateRefereeBenefitRequest {
+  int64 benefit_id = 1;
+  optional int32 discount_percent = 2;
+  optional bool is_active = 3;
+}
+
+message GetRefereeBenefitRequest {
+  int64 benefit_id = 1;
+}
+
+message GetRefereeBenefitByReferrerRequest {
+  int64 referrer_id = 1;
+}
+
+message GetActiveRefereeBenefitByReferrerRequest {
+  int64 referrer_id = 1;
+}
+
+message RefereeClaimView {
+  int64 claim_id = 1;
+  int64 referred_user_id = 2;
+  int64 referrer_id = 3;
+
+  string referral_token = 4;
+  int32 discount_percent = 5;
+  string status = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  optional google.protobuf.Timestamp consumed_at = 9;
+}
+
+message RefereeClaimAdminView {
+  int64 claim_id = 1;
+  int64 referred_user_id = 2;
+  int64 referrer_id = 3;
+  optional int64 consumed_payment_id = 4;
+
+  string referral_token = 5;
+  int32 discount_percent = 6;
+  string status = 7;
+
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+  optional google.protobuf.Timestamp consumed_at = 10;
+}
+
+message CreateRefereeClaimRequest {
+  int64 referred_user_id = 1;
+  string referral_token = 2;
+}
+
+message CreateRefereeClaimResponse {
+  int64 claim_id = 1;
+}
+
+message GetAllocatedRefereeClaimRequest {
+  int64 referred_user_id = 1;
+}
+
+message ConsumeRefereeClaimRequest {
+  int64 referred_user_id = 1;
+  int64 payment_id = 2;
+}
+
+message GetRefereeClaimForAdminRequest {
+  int64 claim_id = 1;
+}
+
+message ListRefereeClaimsForAdminRequest {
+  int64 referrer_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListRefereeClaimsForAdminResponse {
+  repeated RefereeClaimAdminView claims = 1;
+  int32 total = 2;
+}
+
+message CreateReferralEarningRequest {
+  int64 referrer_id = 1;
+  int64 referred_user_id = 2;
+  int64 payment_id = 3;
+  double payment_amount_usd = 4;
+}
+
+message GetUserStatsForUserRequest {}
+
+message GetUserStatsForAdminRequest {
+  int64 user_id = 1;
+}
+
+message GetReferrerIdByTokenRequest {
+  string referral_token = 1;
+}
+
+message GetReferrerIdByTokenResponse {
+  int64 referrer_id = 1;
+}
+
+message GetReferralProfileForUserRequest {}
+
+message GetReferralProfileForAdminRequest {
+  int64 user_id = 1;
+}
+
+message ListUserEarningsForUserRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListUserEarningsForUserResponse {
+  repeated ReferralEarningUserView earnings = 1;
+  int32 total = 2;
+}
+
+message ListUserEarningsForAdminRequest {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListUserEarningsForAdminResponse {
+  repeated ReferralEarningAdminView earnings = 1;
+  int32 total = 2;
+}
+
+message ListCreatedWithdrawalsRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListCreatedWithdrawalsResponse {
+  repeated WithdrawalAdminView withdrawals = 1;
+  int32 total = 2;
+}
+
+message CreateCryptoWithdrawalDetails {
+  string crypto_currency = 1;
+  string crypto_network = 2;
+  string to_address = 3;
+}
+
+message CreateWithdrawalRequest {
+  double amount_usd = 1;
+  optional string totp_code = 2;
+
+  oneof method {
+    CreateCryptoWithdrawalDetails crypto = 3;
+  }
+}
+
+message CreateWithdrawalResponse {
+  int64 withdrawal_id = 1;
+}
+
+message GetWithdrawalInfoRequest {}
+
+message Networks {
+  repeated string networks = 1;
+}
+
+message GetWithdrawalInfoResponse {
+  double min_withdrawal_amount = 1;
+  double max_withdrawal_amount = 2;
+  map<string, Networks> crypto_methods = 3;
+}
+
+message ListUserWithdrawalsForUserRequest {
+  int32 page = 1;
+  int32 limit = 2;
+}
+
+message ListUserWithdrawalsForUserResponse {
+  repeated WithdrawalUserView withdrawals = 1;
+  int32 total = 2;
+}
+
+message ListUserWithdrawalsForAdminRequest {
+  int64 user_id = 1;
+  int32 page = 2;
+  int32 limit = 3;
+}
+
+message ListUserWithdrawalsForAdminResponse {
+  repeated WithdrawalAdminView withdrawals = 1;
+  int32 total = 2;
+}
+
+message ConfirmCryptoWithdrawalDetails {
+  double amount_crypto = 1;
+  double fee_crypto = 2;
+}
+
+message ConfirmWithdrawalRequest {
+  int64 withdrawal_id = 1;
+
+  oneof method {
+    ConfirmCryptoWithdrawalDetails crypto = 2;
+  }
+}
+
+message CancelWithdrawalUserRequest {
+  int64 withdrawal_id = 1;
+}
+
+message CancelWithdrawalAdminRequest {
+  int64 withdrawal_id = 1;
+  optional string cancellation_reason = 2;
+}
+
+message MarkWithdrawalProcessingRequest {
+  int64 withdrawal_id = 1;
+}

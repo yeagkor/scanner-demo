@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS telegram_unlink_outbox;
+DROP TABLE IF EXISTS pending_telegram_links;
+DROP TABLE IF EXISTS pending_totp_disablings;
+DROP TABLE IF EXISTS pending_totp_enablings;
+DROP TABLE IF EXISTS pending_resets;
+DROP TABLE IF EXISTS pending_registrations;
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS users;

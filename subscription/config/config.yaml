@@ -1,0 +1,25 @@
+db_config:
+  user: POSTGRES_USER
+  password: POSTGRES_PASSWORD
+  host: POSTGRES_HOST
+  port: POSTGRES_PORT
+  database: POSTGRES_DB
+  db_max_open_conns: 12
+  db_max_idle_conns: 4
+  db_conn_max_life_time: 30m
+  db_conn_max_idle_time: 5m
+internal_secret_name: DEMO_INTERNAL_SECRET
+update_subscription_status_interval: 10s
+check_subscription_interval: 10s
+check_pause: 5s
+check_limit: 100
+grpc:
+  host: "0.0.0.0"
+  port: 50052
+clients:
+  auth:
+    address: auth:50051
+    timeout: 3s
+  payment:
+    address: payment:50053
+    timeout: 3s
